@@ -1,0 +1,472 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ZIK BLAST</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background: #0d0a1b;
+            color: #ffffff;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            touch-action: none;
+        }
+
+        /* HEADER ASLI */
+        header {
+            position: fixed;
+            top: 15px;
+            width: 90%;
+            max-width: 450px;
+            z-index: 100;
+            background: #17122b;
+            border-radius: 18px;
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .header-left {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-brand {
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            color: #00f2fe;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .header-brand span { color: #ff007f; }
+
+        .header-sub {
+            font-size: 10px;
+            color: #7b7597;
+            margin-top: 2px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        .icon-circle {
+            width: 34px;
+            height: 34px;
+            background: #251e3e;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #a49fc2;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .icon-circle:active { background: #3b3163; }
+
+        /* STRUKTUR VIEW HILANG/MUNCUL */
+        .view {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding-top: 80px;
+            z-index: 10;
+            display: none;
+        }
+
+        .view.active {
+            display: flex;
+        }
+
+        /* LOGO BARU: ZIK BLAST */
+        .main-logo {
+            font-size: 42px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        .logo-neon { color: #00f2fe; text-shadow: 0 0 15px rgba(0, 242, 254, 0.6); }
+        .logo-blast { color: #ff007f; text-shadow: 0 0 15px rgba(255, 0, 127, 0.6); }
+
+        /* KOTAK SKOR TERBAIK */
+        .best-score-box {
+            background: #17122b;
+            border-radius: 16px;
+            width: 70%;
+            max-width: 260px;
+            padding: 12px;
+            text-align: center;
+            margin-bottom: 35px;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+        .best-score-label {
+            font-size: 10px;
+            color: #7b7597;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .best-score-value {
+            font-size: 26px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        /* TOMBOL BIRU NEON */
+        .btn {
+            background: linear-gradient(180deg, #00f2fe 0%, #00b4fe 100%);
+            color: #ffffff;
+            border: none;
+            padding: 16px 0;
+            font-size: 15px;
+            font-weight: 800;
+            border-radius: 14px;
+            cursor: pointer;
+            width: 80%;
+            max-width: 280px;
+            margin: 9px 0;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+            transition: transform 0.05s;
+            text-align: center;
+        }
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        /* INTERFASE PAPAN PERMAINAN */
+        .hud-container {
+            width: 88%; max-width: 380px;
+            display: flex; justify-content: space-between;
+            background: #17122b; padding: 10px 16px; border-radius: 12px; margin-bottom: 15px;
+        }
+        .hud-item { display: flex; flex-direction: column; align-items: center; }
+        .hud-label { font-size: 10px; color: #7b7597; text-transform: uppercase; }
+        .hud-value { font-size: 18px; font-weight: 800; }
+
+        #board-arena {
+            display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); gap: 4px;
+            background: #05040a; padding: 5px; border-radius: 12px;
+            width: 86vw; height: 86vw; max-width: 360px; max-height: 360px;
+            border: 1px solid rgba(0, 242, 254, 0.2);
+        }
+        .cell { background: rgba(255, 255, 255, 0.03); border-radius: 4px; position: relative; }
+        .cell.preview-valid { background: rgba(0, 242, 254, 0.4) !important; }
+        .cell.preview-invalid { background: rgba(255, 0, 127, 0.4) !important; }
+
+        .block {
+            position: absolute; top: 2px; left: 2px; right: 2px; bottom: 2px; border-radius: 4px;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.4);
+        }
+        .b-cyan { background: #00f2fe; box-shadow: 0 0 8px #00f2fe; }
+        .b-pink { background: #ff007f; box-shadow: 0 0 8px #ff007f; }
+        .b-yellow { background: #facc15; box-shadow: 0 0 8px #facc15; }
+
+        #deck {
+            display: flex; justify-content: space-around; align-items: center;
+            width: 90vw; max-width: 380px; height: 100px; margin-top: 20px;
+            background: #17122b; border-radius: 14px;
+        }
+        .slot { width: 85px; height: 85px; display: flex; justify-content: center; align-items: center; position: relative; }
+        .deck-piece { display: grid; position: absolute; cursor: grab; touch-action: none; }
+
+        /* TEKS PUJIAN LEDAKAN BLOCK BLAST */
+        .floating-text {
+            position: absolute; font-weight: 900; color: #fff;
+            text-shadow: 0 0 10px #ff007f, 0 0 20px #00f2fe;
+            pointer-events: none; z-index: 999;
+            animation: popText 1s ease-out forwards;
+            font-size: 34px; text-align: center;
+        }
+        @keyframes popText {
+            0% { transform: scale(0.5); opacity: 0; }
+            20% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1) translateY(-60px); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <div class="header-brand">⚡ ZIK <span>BLAST</span> ⚡</div>
+            <div class="header-sub">Created with ❤️ by Zikri</div>
+        </div>
+        <div class="header-controls">
+            <div class="icon-circle">🌓</div>
+            <div class="icon-circle" id="audio-toggle" onclick="AudioFX.toggle()">🔊</div>
+        </div>
+    </header>
+
+    <div id="view-menu" class="view active">
+        <div class="main-logo">
+            <span class="logo-neon">ZIK</span> <span class="logo-blast">BLAST</span>
+        </div>
+        
+        <div class="best-score-box">
+            <div class="best-score-label">All-Time Best Score</div>
+            <div class="best-score-value" id="menu-best-score">0</div>
+        </div>
+
+        <button class="btn" onclick="Game.init('CLASSIC')">Classic Mode</button>
+        <button class="btn" onclick="Game.init('ENDLESS')">Endless Mode</button>
+        <button class="btn" onclick="Game.init('TIME ATTACK')">Time Attack</button>
+        <button class="btn" onclick="Game.init('DAILY CHALLENGE')">Daily Challenge</button>
+    </div>
+
+    <div id="view-game" class="view">
+        <div class="hud-container">
+            <div class="hud-item"><span class="hud-label" id="game-mode-name">MODE</span><span class="hud-value" id="game-score" style="color:#00f2fe;">0</span></div>
+            <div class="hud-item"><span class="hud-label">Combo</span><span class="hud-value" id="game-combo">x1</span></div>
+        </div>
+        <div id="board-arena"></div>
+        <div id="deck">
+            <div class="slot" id="slot-0"></div>
+            <div class="slot" id="slot-1"></div>
+            <div class="slot" id="slot-2"></div>
+        </div>
+        <button class="btn" style="margin-top:15px; padding:10px 0; font-size:12px; background:#ff007f; box-shadow:none;" onclick="Game.exit()">KEMBALI KE MENU</button>
+    </div>
+
+    <script>
+        // AUDIO ENGINE TERISOLASI TOTAL (ANTI-LOCK / ANTI-CRASH)
+        const AudioFX = {
+            ctx: null,
+            isMuted: false,
+            setup() {
+                if (this.isMuted) return false;
+                try {
+                    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+                    return true;
+                } catch (e) {
+                    return false; 
+                }
+            },
+            play(f, t, d, v) {
+                if (!this.setup()) return; 
+                try {
+                    let o = this.ctx.createOscillator(), g = this.ctx.createGain();
+                    o.type = t; o.frequency.setValueAtTime(f, this.ctx.currentTime);
+                    g.gain.setValueAtTime(v, this.ctx.currentTime);
+                    g.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + d);
+                    o.connect(g); g.connect(this.ctx.destination);
+                    o.start(); o.stop(this.ctx.currentTime + d);
+                } catch(e) {}
+            },
+            toggle() {
+                this.isMuted = !this.isMuted;
+                document.getElementById('audio-toggle').innerText = this.isMuted ? '🔇' : '🔊';
+                if (!this.isMuted) this.setup();
+            },
+            click() { this.play(480, 'sine', 0.05, 0.1); },
+            place() { this.play(320, 'triangle', 0.1, 0.2); },
+            blast() { this.play(580, 'sine', 0.15, 0.2); setTimeout(() => this.play(880, 'sine', 0.15, 0.15), 50); }
+        };
+
+        const SHAPES = [
+            { shape: [[1]], color: 'b-cyan' },
+            { shape: [[1, 1]], color: 'b-cyan' },
+            { shape: [[1, 1], [1, 1]], color: 'b-pink' },
+            { shape: [[1, 1, 1]], color: 'b-yellow' },
+            { shape: [[1], [1], [1]], color: 'b-yellow' }
+        ];
+
+        const PUJIAN = ["GOOD!", "AMAZING!", "AMPLIBABE!", "PERFECT!", "BLAST!"];
+        let state = { board: [], deck: [null, null, null], score: 0, combo: 0, drag: null };
+
+        const Game = {
+            init(mode) {
+                try { AudioFX.click(); } catch(e){}
+
+                state.score = 0; state.combo = 0;
+                document.getElementById('game-score').innerText = '0';
+                document.getElementById('game-combo').innerText = 'x1';
+                document.getElementById('game-mode-name').innerText = mode;
+
+                state.board = Array(8).fill(null).map(() => Array(8).fill(null));
+                let gridHTML = '';
+                for(let r=0; r<8; r++) {
+                    for(let c=0; c<8; c++) {
+                        gridHTML += `<div class="cell" id="c-${r}-${c}" data-row="${r}" data-col="${c}"></div>`;
+                    }
+                }
+                document.getElementById('board-arena').innerHTML = gridHTML;
+
+                this.spawnDeck();
+                document.getElementById('view-menu').classList.remove('active');
+                document.getElementById('view-game').classList.add('active');
+            },
+            spawnDeck() {
+                for(let i=0; i<3; i++) {
+                    state.deck[i] = JSON.parse(JSON.stringify(SHAPES[Math.floor(Math.random() * SHAPES.length)]));
+                    this.drawPiece(i);
+                }
+            },
+            drawPiece(idx) {
+                let slot = document.getElementById(`slot-${idx}`); slot.innerHTML = '';
+                let p = state.deck[idx]; if(!p) return;
+
+                let el = document.createElement('div'); el.className = 'deck-piece'; el.dataset.slot = idx;
+                let r = p.shape.length, c = p.shape[0].length;
+                el.style.gridTemplateRows = `repeat(${r}, 1fr)`; el.style.gridTemplateColumns = `repeat(${c}, 1fr)`;
+                el.style.width = `${c * 18}px`; el.style.height = `${r * 18}px`; el.style.gap = '2px';
+
+                for(let row=0; row<r; row++) {
+                    for(let col=0; col<c; col++) {
+                        let cell = document.createElement('div');
+                        if(p.shape[row][col]) cell.className = `block ${p.color}`;
+                        el.appendChild(cell);
+                    }
+                }
+                slot.appendChild(el);
+                this.bindDrag(el);
+            },
+            bindDrag(el) {
+                const start = (cx, cy, tid = null) => {
+                    try { AudioFX.setup(); } catch(e){}
+                    let sIdx = parseInt(el.dataset.slot);
+                    let p = state.deck[sIdx];
+                    let cellBox = document.querySelector('.cell').getBoundingClientRect();
+
+                    el.style.width = `${p.shape[0].length * cellBox.width}px`;
+                    el.style.height = `${p.shape.length * cellBox.height}px`;
+                    el.style.position = 'fixed'; el.style.zIndex = '1000';
+
+                    state.drag = {
+                        el, sIdx, tid, p,
+                        xO: (p.shape[0].length * cellBox.width) / 2,
+                        yO: (p.shape.length * cellBox.height) + 15
+                    };
+                    move(cx, cy);
+                };
+
+                const move = (cx, cy) => {
+                    if(!state.drag || state.drag.el !== el) return;
+                    el.style.left = `${cx - state.drag.xO}px`;
+                    el.style.top = `${cy - state.drag.yO}px`;
+
+                    document.querySelectorAll('.cell').forEach(c => c.classList.remove('preview-valid', 'preview-invalid'));
+                    let hover = this.getHover();
+                    if(hover) {
+                        let fit = this.checkFit(hover.r, hover.c, state.drag.p);
+                        hover.coords.forEach(pt => {
+                            let cell = document.getElementById(`c-${pt.r}-${pt.c}`);
+                            if(cell) cell.classList.add(fit ? 'preview-valid' : 'preview-invalid');
+                        });
+                    }
+                };
+
+                const end = () => {
+                    if(!state.drag || state.drag.el !== el) return;
+                    let hover = this.getHover();
+                    document.querySelectorAll('.cell').forEach(c => c.classList.remove('preview-valid', 'preview-invalid'));
+
+                    if(hover && this.checkFit(hover.r, hover.c, state.drag.p)) {
+                        hover.coords.forEach(pt => {
+                            state.board[pt.r][pt.c] = state.drag.p.color;
+                            document.getElementById(`c-${pt.r}-${pt.c}`).innerHTML = `<div class="block ${state.drag.p.color}"></div>`;
+                        });
+                        try { AudioFX.place(); } catch(e){}
+                        state.deck[state.drag.sIdx] = null;
+                        el.remove();
+                        state.score += hover.coords.length;
+                        document.getElementById('game-score').innerText = state.score;
+
+                        this.checkLines();
+                        if(state.deck.every(x => x === null)) this.spawnDeck();
+                    } else {
+                        this.drawPiece(state.drag.sIdx);
+                    }
+                    state.drag = null;
+                };
+
+                el.addEventListener('mousedown', e => { e.preventDefault(); start(e.clientX, e.clientY); });
+                window.addEventListener('mousemove', e => { if(state.drag && state.drag.tid === null) move(e.clientX, e.clientY); });
+                window.addEventListener('mouseup', () => { if(state.drag && state.drag.tid === null) end(); });
+
+                el.addEventListener('touchstart', e => { if(e.touches.length) start(e.touches[0].clientX, e.touches[0].clientY, e.touches[0].identifier); });
+                window.addEventListener('touchmove', e => {
+                    if(state.drag && state.drag.tid !== null) {
+                        for(let t of e.changedTouches) { if(t.identifier === state.drag.tid) move(t.clientX, t.clientY); }
+                    }
+                }, {passive:false});
+                window.addEventListener('touchend', e => {
+                    if(state.drag && state.drag.tid !== null) {
+                        for(let t of e.changedTouches) { if(t.identifier === state.drag.tid) end(); }
+                    }
+                });
+            },
+            getHover() {
+                if(!state.drag) return null;
+                let rect = state.drag.el.getBoundingClientRect();
+                let cx = rect.left + 5, cy = rect.top + 5;
+                let target = null, minDist = 9999;
+
+                document.querySelectorAll('.cell').forEach(c => {
+                    let r = c.getBoundingClientRect();
+                    let d = Math.hypot(r.left - cx, r.top - cy);
+                    if(d < minDist && d < r.width * 1.5) { minDist = d; target = c; }
+                });
+                if(!target) return null;
+
+                let br = parseInt(target.dataset.row), bc = parseInt(target.dataset.col);
+                let coords = [];
+                for(let r=0; r<state.drag.p.shape.length; r++) {
+                    for(let c=0; c<state.drag.p.shape[0].length; c++) {
+                        if(state.drag.p.shape[r][c]) coords.push({ r: br + r, c: bc + c });
+                    }
+                }
+                if(coords.some(pt => pt.r > 7 || pt.c > 7)) return null;
+                return { r: br, c: bc, coords };
+            },
+            checkFit(sR, sC, piece) {
+                for(let r=0; r<piece.shape.length; r++) {
+                    for(let c=0; c<piece.shape[0].length; c++) {
+                        if(piece.shape[r][c]) {
+                            if(sR+r > 7 || sC+c > 7 || state.board[sR+r][sC+c] !== null) return false;
+                        }
+                    }
+                }
+                return true;
+            },
+            checkLines() {
+                let fullR = [], fullC = [];
+                for(let r=0; r<8; r++) { if(state.board[r].every(x => x !== null)) fullR.push(r); }
+                for(let c=0; c<8; c++) {
+                    let f = true; for(let r=0; r<8; r++) { if(state.board[r][c] === null) f = false; }
+                    if(f) fullC.push(c);
+                }
+
+                if(fullR.length || fullC.length) {
+                    state.combo++;
+                    try { AudioFX.blast(); } catch(e){}
+                    fullR.forEach(r => { for(let c=0; c<8; c++) this.clearCell(r, c); }
